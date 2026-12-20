@@ -1,0 +1,17 @@
+{
+  "name": "Carrinhos Kids - Aluguel por Tempo",
+  "short_name": "Carrinhos",
+  "description": "Controle de aluguel por tempo de carrinhos infantis, com cronômetro, alertas e fechamento de caixa.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
