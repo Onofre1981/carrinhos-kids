@@ -19,7 +19,7 @@ export default function RentModal({ cart, pricePer10, onConfirm, onClose }) {
   function submit(e) {
     e.preventDefault();
     if (!validMinutes) {
-      setError(`O tempo mínimo é de ${MIN_MINUTES} minutos.`);
+      setError('Informe o tempo em minutos (número inteiro, a partir de 1).');
       return;
     }
     const value = parseMoney(shownAmount);
@@ -49,7 +49,7 @@ export default function RentModal({ cart, pricePer10, onConfirm, onClose }) {
         </div>
 
         <div>
-          <span className="label">Tempo de aluguel (mínimo {MIN_MINUTES} min)</span>
+          <span className="label">Tempo de aluguel (em minutos)</span>
           <div className="grid grid-cols-3 gap-2">
             {QUICK.map((q) => (
               <button
@@ -85,6 +85,7 @@ export default function RentModal({ cart, pricePer10, onConfirm, onClose }) {
             />
             <span className="text-base font-semibold text-slate-500">min</span>
           </div>
+          <p className="mt-1 text-xs text-slate-500">Digite o tempo que quiser. O valor sugerido é por bloco de 10 min iniciado e pode ser editado.</p>
         </div>
 
         <div>

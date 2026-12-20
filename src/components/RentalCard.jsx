@@ -30,6 +30,21 @@ export default function RentalCard({ rental, now, pricePer10, onExtend, onFinish
 
   return (
     <article className={`rounded-3xl border-4 p-4 shadow-md ${s.card}`}>
+      {/* Botões de ação no topo do card */}
+      <div className="mb-3 grid grid-cols-5 gap-2">
+        <button
+          type="button"
+          onClick={() => onExtend(rental.id)}
+          className="btn-secondary col-span-2 !px-2"
+          aria-label={`Adicionar 10 minutos por ${formatMoney(pricePer10)}`}
+        >
+          <Plus size={20} /> 10 min
+        </button>
+        <button type="button" onClick={() => onFinish(rental)} className="btn-primary col-span-3 !px-2">
+          <Undo2 size={20} /> Finalizar / Devolver
+        </button>
+      </div>
+
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-2xl font-extrabold text-slate-900">{rental.cartName}</h3>
@@ -53,24 +68,10 @@ export default function RentalCard({ rental, now, pricePer10, onExtend, onFinish
         </p>
       </div>
 
-      <p className="mb-3 text-center text-sm font-medium text-slate-700">
+      <p className="text-center text-sm font-medium text-slate-700">
         {formatTime(rental.startedAt)} → {formatTime(rental.endsAt)} · {rental.minutes} min ·{' '}
         <span className="font-extrabold">{formatMoney(rental.amount)}</span>
       </p>
-
-      <div className="grid grid-cols-5 gap-2">
-        <button
-          type="button"
-          onClick={() => onExtend(rental.id)}
-          className="btn-secondary col-span-2 !px-2"
-          aria-label={`Adicionar 10 minutos por ${formatMoney(pricePer10)}`}
-        >
-          <Plus size={20} /> 10 min
-        </button>
-        <button type="button" onClick={() => onFinish(rental)} className="btn-primary col-span-3 !px-2">
-          <Undo2 size={20} /> Finalizar / Devolver
-        </button>
-      </div>
     </article>
   );
 }

@@ -1,4 +1,4 @@
-export const MIN_MINUTES = 10;
+export const MIN_MINUTES = 1; // tempo livre: qualquer valor a partir de 1 minuto
 export const WARNING_MS = 2 * 60 * 1000; // amarelo: faltando menos de 2 minutos
 
 export const uid = () =>
