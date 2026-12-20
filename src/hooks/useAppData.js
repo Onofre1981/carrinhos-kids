@@ -6,8 +6,8 @@ import { summarize } from '../utils/export.js';
 // Estruturas salvas no localStorage:
 // carts:    { id, name, status: 'available' | 'maintenance' }   ("Alugado" é derivado dos aluguéis ativos)
 // rentals:  { id, cartId, cartName, customer, startedAt, endsAt, minutes, amount, ack }
-// history:  { id, cartId, cartName, customer, startedAt, endedAt, minutes, amount }
-// closures: { id, closedAt, count, minutes, total }
+// history:  { id, cartId, cartName, customer, startedAt, endedAt, minutes, amount, payment: 'pix' | 'cash' }
+// closures: { id, closedAt, count, minutes, total, pix, cash }
 // settings: { pricePer10 }
 export default function useAppData() {
   const [carts, setCarts] = useLocalStorage('carrinhos:carts', []);
@@ -81,7 +81,7 @@ export default function useAppData() {
   );
 
   const finishRental = useCallback(
-    (id) => {
+    (id, payment) => {
       const r = rentals.find((x) => x.id === id);
       if (!r) return;
       setHistory((h) => [
@@ -95,6 +95,7 @@ export default function useAppData() {
           endedAt: Date.now(),
           minutes: r.minutes,
           amount: r.amount,
+          payment,
         },
       ]);
       setRentals((list) => list.filter((x) => x.id !== id));
@@ -103,12 +104,22 @@ export default function useAppData() {
   );
 
   const closeCashier = useCallback(() => {
-    const { count, minutes, total } = summarize(history);
+    const { count, minutes, total, by } = summarize(history);
     if (count > 0) {
-      setClosures((c) => [{ id: uid(), closedAt: Date.now(), count, minutes, total }, ...c].slice(0, 60));
+      setClosures((c) =>
+        [
+          { id: uid(), closedAt: Date.now(), count, minutes, total, pix: by.pix.total, cash: by.cash.total },
+          ...c,
+        ].slice(0, 60)
+      );
     }
     setHistory([]);
   }, [history, setClosures, setHistory]);
+
+  const deleteClosure = useCallback(
+    (id) => setClosures((c) => c.filter((x) => x.id !== id)),
+    [setClosures]
+  );
 
   const savePrice = useCallback(
     (value) => setSettings((s) => ({ ...s, pricePer10: round2(value) })),
@@ -129,6 +140,7 @@ export default function useAppData() {
     ackRental,
     finishRental,
     closeCashier,
+    deleteClosure,
     savePrice,
   };
 }

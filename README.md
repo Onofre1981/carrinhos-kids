@@ -51,6 +51,13 @@ Cada aluguel guarda `startedAt` e `endsAt` (timestamps em ms) no `localStorage`.
 - **+10 min:** soma 10 min e o valor padrão do bloco. Se o tempo já estourou, os 10 min contam a partir de agora.
 - **Tela acesa:** botão no topo usa a Wake Lock API (quando o navegador suporta).
 
+## Pagamento e caixa
+
+- Ao tocar em **Finalizar / Devolver**, o app pede a forma de pagamento (**PIX** ou **Dinheiro**).
+- O **Caixa** mostra o total e a quantidade de aluguéis por forma de pagamento. O resumo do WhatsApp e o CSV também trazem essa divisão.
+- Cada fechamento anterior pode ser excluído pelo ícone de lixeira (com confirmação). Isso apaga só o registro do fechamento, não afeta o caixa aberto.
+- Aluguéis finalizados em versões antigas, sem forma de pagamento, aparecem como "Não informado".
+
 ## Observações
 
 - Navegadores só liberam som após um toque na tela; toque em qualquer lugar ao abrir o app (ou use "Testar som" em Configurações).

@@ -1,14 +1,29 @@
 import { useEffect, useState } from 'react';
-import { Clock, Copy, Download, Lock, Receipt } from 'lucide-react';
+import { Clock, Copy, Download, Lock, Receipt, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import PaymentIcon from '../components/PaymentIcon.jsx';
 import { buildCSV, buildSummaryText, copyText, downloadFile, summarize } from '../utils/export.js';
 import { formatDate, formatDuration, formatMoney, formatTime } from '../utils/format.js';
+import { paymentLabel } from '../utils/payment.js';
 
-export default function Cashier({ history, closures, activeCount, onClose }) {
+const TILE = {
+  pix: 'border-teal-500 bg-teal-50 text-teal-800',
+  cash: 'border-emerald-500 bg-emerald-50 text-emerald-800',
+  none: 'border-slate-300 bg-slate-100 text-slate-700',
+};
+
+export default function Cashier({ history, closures, activeCount, onClose, onDeleteClosure }) {
   const [confirming, setConfirming] = useState(false);
+  const [deletingClosure, setDeletingClosure] = useState(null);
   const [toast, setToast] = useState('');
-  const { count, minutes, total } = summarize(history);
+  const { count, minutes, total, by } = summarize(history);
   const list = [...history].sort((a, b) => b.endedAt - a.endedAt);
+
+  const tiles = [
+    { key: 'pix', label: 'PIX', ...by.pix },
+    { key: 'cash', label: 'Dinheiro', ...by.cash },
+  ];
+  if (by.none.count > 0) tiles.push({ key: 'none', label: 'Não informado', ...by.none });
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -48,6 +63,23 @@ export default function Cashier({ history, closures, activeCount, onClose }) {
         </div>
       </div>
 
+      <section>
+        <h2 className="mb-2 text-lg font-extrabold">Total por forma de pagamento</h2>
+        <div className={`grid gap-3 ${tiles.length > 2 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+          {tiles.map((t) => (
+            <div key={t.key} className={`rounded-2xl border-2 p-3 ${TILE[t.key]}`}>
+              <p className="flex items-center gap-2 text-sm font-extrabold uppercase">
+                <PaymentIcon method={t.key} size={22} /> {t.label}
+              </p>
+              <p className="mt-1 text-2xl font-black tabular-nums">{formatMoney(t.total)}</p>
+              <p className="text-xs font-semibold opacity-80">
+                {t.count} {t.count === 1 ? 'aluguel' : 'aluguéis'}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <div className="grid grid-cols-2 gap-3">
         <button type="button" className="btn-secondary" onClick={handleCopy} disabled={count === 0}>
           <Copy size={20} /> Copiar
@@ -67,12 +99,21 @@ export default function Cashier({ history, closures, activeCount, onClose }) {
           <ul className="space-y-2">
             {list.map((h) => (
               <li key={h.id} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 ${
+                    TILE[h.payment === 'pix' || h.payment === 'cash' ? h.payment : 'none']
+                  }`}
+                  title={paymentLabel(h.payment)}
+                >
+                  <PaymentIcon method={h.payment} size={20} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-extrabold">
                     {h.cartName} <span className="font-medium text-slate-500">· {h.customer}</span>
                   </p>
                   <p className="text-sm text-slate-600">
-                    {formatDate(h.startedAt)} · {formatTime(h.startedAt)} às {formatTime(h.endedAt)} · {h.minutes} min
+                    {formatDate(h.startedAt)} · {formatTime(h.startedAt)} às {formatTime(h.endedAt)} · {h.minutes} min ·{' '}
+                    {paymentLabel(h.payment)}
                   </p>
                 </div>
                 <p className="shrink-0 text-lg font-extrabold text-emerald-700">{formatMoney(h.amount)}</p>
@@ -93,14 +134,29 @@ export default function Cashier({ history, closures, activeCount, onClose }) {
 
       {closures.length > 0 && (
         <section>
-          <h2 className="mb-2 text-base font-bold text-slate-600">Últimos fechamentos</h2>
-          <ul className="space-y-1.5">
-            {closures.slice(0, 5).map((c) => (
-              <li key={c.id} className="flex justify-between rounded-xl bg-slate-200/60 px-3 py-2 text-sm">
-                <span className="font-medium text-slate-700">
-                  {formatDate(c.closedAt)} {formatTime(c.closedAt)} · {c.count} aluguéis
-                </span>
-                <span className="font-bold text-slate-900">{formatMoney(c.total)}</span>
+          <h2 className="mb-2 text-base font-bold text-slate-600">Fechamentos anteriores</h2>
+          <ul className="space-y-2">
+            {closures.map((c) => (
+              <li key={c.id} className="flex items-center gap-2 rounded-2xl bg-slate-200/70 p-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-slate-800">
+                    {formatDate(c.closedAt)} {formatTime(c.closedAt)} · {c.count} aluguéis
+                  </p>
+                  {c.pix !== undefined && (
+                    <p className="text-xs font-medium text-slate-600">
+                      PIX {formatMoney(c.pix)} · Dinheiro {formatMoney(c.cash)}
+                    </p>
+                  )}
+                </div>
+                <span className="shrink-0 text-base font-extrabold text-slate-900">{formatMoney(c.total)}</span>
+                <button
+                  type="button"
+                  onClick={() => setDeletingClosure(c)}
+                  aria-label={`Excluir fechamento de ${formatDate(c.closedAt)}`}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-red-600 active:scale-95"
+                >
+                  <Trash2 size={20} />
+                </button>
               </li>
             ))}
           </ul>
@@ -122,6 +178,23 @@ export default function Cashier({ history, closures, activeCount, onClose }) {
             onClose();
             setConfirming(false);
             setToast('Caixa fechado. Bom descanso!');
+          }}
+        />
+      )}
+
+      {deletingClosure && (
+        <ConfirmDialog
+          title="Excluir fechamento?"
+          message={`O registro do fechamento de ${formatDate(deletingClosure.closedAt)} às ${formatTime(
+            deletingClosure.closedAt
+          )} (${formatMoney(deletingClosure.total)}) será apagado de vez. Essa ação não pode ser desfeita.`}
+          confirmLabel="Excluir"
+          danger
+          onCancel={() => setDeletingClosure(null)}
+          onConfirm={() => {
+            onDeleteClosure(deletingClosure.id);
+            setDeletingClosure(null);
+            setToast('Fechamento excluído.');
           }}
         />
       )}

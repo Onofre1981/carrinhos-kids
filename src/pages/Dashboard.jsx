@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Baby, Plus, Wrench } from 'lucide-react';
 import RentalCard from '../components/RentalCard.jsx';
 import RentModal from '../components/RentModal.jsx';
-import ConfirmDialog from '../components/ConfirmDialog.jsx';
-import { getRentalState } from '../utils/format.js';
+import PaymentModal from '../components/PaymentModal.jsx';
 
 export default function Dashboard({
   carts,
@@ -23,10 +22,9 @@ export default function Dashboard({
   const maintenance = carts.filter((c) => !rentedIds.has(c.id) && c.status === 'maintenance');
   const sortedRentals = [...rentals].sort((a, b) => a.endsAt - b.endsAt);
 
+  // Ao finalizar, sempre pergunta a forma de pagamento (PIX ou Dinheiro).
   function requestFinish(rental) {
-    // Se o tempo ainda não acabou, pede confirmação para evitar toque acidental.
-    if (getRentalState(rental, now) === 'expired') onFinish(rental.id);
-    else setFinishing(rental);
+    setFinishing(rental);
   }
 
   if (carts.length === 0) {
@@ -124,13 +122,11 @@ export default function Dashboard({
       )}
 
       {finishing && (
-        <ConfirmDialog
-          title="Finalizar aluguel?"
-          message={`${finishing.cartName} ainda tem tempo sobrando. Deseja devolver e finalizar agora?`}
-          confirmLabel="Finalizar"
-          onCancel={() => setFinishing(null)}
-          onConfirm={() => {
-            onFinish(finishing.id);
+        <PaymentModal
+          rental={finishing}
+          onClose={() => setFinishing(null)}
+          onConfirm={(method) => {
+            onFinish(finishing.id, method);
             setFinishing(null);
           }}
         />

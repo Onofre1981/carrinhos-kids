@@ -89,6 +89,7 @@ export default function App() {
             closures={data.closures}
             activeCount={data.rentals.length}
             onClose={data.closeCashier}
+            onDeleteClosure={data.deleteClosure}
           />
         )}
       </main>

@@ -1,15 +1,30 @@
-import { formatDate, formatDuration, formatMoney, formatTime } from './format.js';
+import { formatDate, formatDuration, formatMoney, formatTime, round2 } from './format.js';
+import { paymentLabel } from './payment.js';
 
 export function summarize(history) {
+  const by = {
+    pix: { count: 0, total: 0 },
+    cash: { count: 0, total: 0 },
+    none: { count: 0, total: 0 },
+  };
+  history.forEach((h) => {
+    const key = h.payment === 'pix' || h.payment === 'cash' ? h.payment : 'none';
+    by[key].count += 1;
+    by[key].total += h.amount;
+  });
+  Object.values(by).forEach((b) => {
+    b.total = round2(b.total);
+  });
   return {
     count: history.length,
     minutes: history.reduce((s, h) => s + h.minutes, 0),
-    total: history.reduce((s, h) => s + h.amount, 0),
+    total: round2(history.reduce((s, h) => s + h.amount, 0)),
+    by,
   };
 }
 
 export function buildSummaryText(history) {
-  const { count, minutes, total } = summarize(history);
+  const { count, minutes, total, by } = summarize(history);
   const first = history[0] ? formatDate(history[0].startedAt) : formatDate(Date.now());
   const lines = [
     `*Fechamento de caixa - ${first}*`,
@@ -17,10 +32,17 @@ export function buildSummaryText(history) {
     `Tempo locado: ${formatDuration(minutes)}`,
     `*Lucro total: ${formatMoney(total)}*`,
     '',
+    '*Por forma de pagamento*',
+    `PIX: ${formatMoney(by.pix.total)} (${by.pix.count})`,
+    `Dinheiro: ${formatMoney(by.cash.total)} (${by.cash.count})`,
   ];
+  if (by.none.count > 0) {
+    lines.push(`Nao informado: ${formatMoney(by.none.total)} (${by.none.count})`);
+  }
+  lines.push('');
   history.forEach((h, i) => {
     lines.push(
-      `${i + 1}) ${formatTime(h.startedAt)} | ${h.cartName} | ${h.customer} | ${h.minutes} min | ${formatMoney(h.amount)}`
+      `${i + 1}) ${formatTime(h.startedAt)} | ${h.cartName} | ${h.customer} | ${h.minutes} min | ${formatMoney(h.amount)} | ${paymentLabel(h.payment)}`
     );
   });
   return lines.join('\n');
@@ -31,7 +53,7 @@ const num = (n) => Number(n).toFixed(2).replace('.', ',');
 
 // Separador ";" e BOM para abrir direto no Excel em português.
 export function buildCSV(history) {
-  const header = ['Data', 'Inicio', 'Fim', 'Carrinho', 'Cliente', 'Tempo (min)', 'Valor (R$)'];
+  const header = ['Data', 'Inicio', 'Fim', 'Carrinho', 'Cliente', 'Tempo (min)', 'Valor (R$)', 'Pagamento'];
   const rows = history.map((h) => [
     formatDate(h.startedAt),
     formatTime(h.startedAt),
@@ -40,10 +62,16 @@ export function buildCSV(history) {
     h.customer,
     h.minutes,
     num(h.amount),
+    paymentLabel(h.payment),
   ]);
-  const { count, minutes, total } = summarize(history);
+  const { count, minutes, total, by } = summarize(history);
   rows.push([]);
-  rows.push(['TOTAL', '', '', '', `${count} alugueis`, minutes, num(total)]);
+  rows.push(['TOTAL', '', '', '', `${count} alugueis`, minutes, num(total), '']);
+  rows.push(['PIX', '', '', '', `${by.pix.count} alugueis`, '', num(by.pix.total), 'PIX']);
+  rows.push(['DINHEIRO', '', '', '', `${by.cash.count} alugueis`, '', num(by.cash.total), 'Dinheiro']);
+  if (by.none.count > 0) {
+    rows.push(['NAO INFORMADO', '', '', '', `${by.none.count} alugueis`, '', num(by.none.total), '']);
+  }
   return '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(';')).join('\r\n');
 }
 
