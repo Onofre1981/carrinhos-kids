@@ -71,6 +71,7 @@ export default function App() {
             onStart={data.startRental}
             onExtend={data.extendRental}
             onFinish={data.finishRental}
+            onCancel={data.cancelRental}
             goToCarts={() => setTab('carrinhos')}
           />
         )}

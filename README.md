@@ -56,6 +56,7 @@ Cada aluguel guarda `startedAt` e `endsAt` (timestamps em ms) no `localStorage`.
 - Ao tocar em **Finalizar / Devolver**, o app pede a forma de pagamento (**PIX** ou **Dinheiro**).
 - O **Caixa** mostra o total e a quantidade de aluguéis por forma de pagamento. O resumo do WhatsApp e o CSV também trazem essa divisão.
 - Cada fechamento anterior pode ser excluído pelo ícone de lixeira (com confirmação). Isso apaga só o registro do fechamento, não afeta o caixa aberto.
+- **Cancelar aluguel:** cada card tem o botão "Cancelar aluguel". O app pergunta se vai cobrar algum valor; se sim, informe o valor e a forma de pagamento (PIX ou Dinheiro). O carrinho volta a ficar disponível e o cancelamento aparece no Caixa como "CANCELADO". A taxa cobrada entra no total do dia e na forma de pagamento escolhida; cancelamento sem cobrança não altera os valores.
 - Aluguéis finalizados em versões antigas, sem forma de pagamento, aparecem como "Não informado".
 
 ## Observações

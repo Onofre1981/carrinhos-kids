@@ -6,7 +6,8 @@ import { summarize } from '../utils/export.js';
 // Estruturas salvas no localStorage:
 // carts:    { id, name, status: 'available' | 'maintenance' }   ("Alugado" é derivado dos aluguéis ativos)
 // rentals:  { id, cartId, cartName, customer, startedAt, endsAt, minutes, amount, ack }
-// history:  { id, cartId, cartName, customer, startedAt, endedAt, minutes, amount, payment: 'pix' | 'cash' }
+// history:  { id, cartId, cartName, customer, startedAt, endedAt, minutes, amount, payment: 'pix' | 'cash', cancelled? }
+//            (aluguel cancelado: cancelled: true, minutes: 0, amount = valor cobrado, 0 se não cobrou)
 // closures: { id, closedAt, count, minutes, total, pix, cash }
 // settings: { pricePer10 }
 export default function useAppData() {
@@ -103,6 +104,31 @@ export default function useAppData() {
     [rentals, setHistory, setRentals]
   );
 
+  // Cancelamento: devolve o carrinho e registra no caixa (com valor, se for cobrado).
+  const cancelRental = useCallback(
+    (id, { charge, amount, payment }) => {
+      const r = rentals.find((x) => x.id === id);
+      if (!r) return;
+      setHistory((h) => [
+        ...h,
+        {
+          id: r.id,
+          cartId: r.cartId,
+          cartName: r.cartName,
+          customer: r.customer,
+          startedAt: r.startedAt,
+          endedAt: Date.now(),
+          minutes: 0,
+          amount: charge ? round2(amount) : 0,
+          payment: charge ? payment : undefined,
+          cancelled: true,
+        },
+      ]);
+      setRentals((list) => list.filter((x) => x.id !== id));
+    },
+    [rentals, setHistory, setRentals]
+  );
+
   const closeCashier = useCallback(() => {
     const { count, minutes, total, by } = summarize(history);
     if (count > 0) {
@@ -139,6 +165,7 @@ export default function useAppData() {
     extendRental,
     ackRental,
     finishRental,
+    cancelRental,
     closeCashier,
     deleteClosure,
     savePrice,

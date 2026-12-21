@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Clock, Copy, Download, Lock, Receipt, Trash2 } from 'lucide-react';
+import { Ban, Clock, Copy, Download, Lock, Receipt, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import PaymentIcon from '../components/PaymentIcon.jsx';
 import { buildCSV, buildSummaryText, copyText, downloadFile, summarize } from '../utils/export.js';
 import { formatDate, formatDuration, formatMoney, formatTime } from '../utils/format.js';
-import { paymentLabel } from '../utils/payment.js';
+import { entryPaymentLabel } from '../utils/payment.js';
 
 const TILE = {
   pix: 'border-teal-500 bg-teal-50 text-teal-800',
@@ -16,7 +16,8 @@ export default function Cashier({ history, closures, activeCount, onClose, onDel
   const [confirming, setConfirming] = useState(false);
   const [deletingClosure, setDeletingClosure] = useState(null);
   const [toast, setToast] = useState('');
-  const { count, minutes, total, by } = summarize(history);
+  const { count, cancelled, minutes, total, by } = summarize(history);
+  const empty = history.length === 0;
   const list = [...history].sort((a, b) => b.endedAt - a.endedAt);
 
   const tiles = [
@@ -73,18 +74,24 @@ export default function Cashier({ history, closures, activeCount, onClose, onDel
               </p>
               <p className="mt-1 text-2xl font-black tabular-nums">{formatMoney(t.total)}</p>
               <p className="text-xs font-semibold opacity-80">
-                {t.count} {t.count === 1 ? 'aluguel' : 'aluguéis'}
+                {t.count} {t.count === 1 ? 'recebimento' : 'recebimentos'}
               </p>
             </div>
           ))}
         </div>
       </section>
 
+      {cancelled > 0 && (
+        <p className="flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
+          <Ban size={18} /> {cancelled} {cancelled === 1 ? 'aluguel cancelado' : 'aluguéis cancelados'} hoje
+        </p>
+      )}
+
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn-secondary" onClick={handleCopy} disabled={count === 0}>
+        <button type="button" className="btn-secondary" onClick={handleCopy} disabled={empty}>
           <Copy size={20} /> Copiar
         </button>
-        <button type="button" className="btn-secondary" onClick={handleCSV} disabled={count === 0}>
+        <button type="button" className="btn-secondary" onClick={handleCSV} disabled={empty}>
           <Download size={20} /> CSV
         </button>
       </div>
@@ -101,22 +108,35 @@ export default function Cashier({ history, closures, activeCount, onClose, onDel
               <li key={h.id} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
                 <span
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 ${
-                    TILE[h.payment === 'pix' || h.payment === 'cash' ? h.payment : 'none']
+                    h.cancelled && !h.amount
+                      ? 'border-red-300 bg-red-50 text-red-600'
+                      : TILE[h.payment === 'pix' || h.payment === 'cash' ? h.payment : 'none']
                   }`}
-                  title={paymentLabel(h.payment)}
+                  title={entryPaymentLabel(h)}
                 >
-                  <PaymentIcon method={h.payment} size={20} />
+                  {h.cancelled && !h.amount ? <Ban size={20} /> : <PaymentIcon method={h.payment} size={20} />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-extrabold">
                     {h.cartName} <span className="font-medium text-slate-500">· {h.customer}</span>
                   </p>
                   <p className="text-sm text-slate-600">
-                    {formatDate(h.startedAt)} · {formatTime(h.startedAt)} às {formatTime(h.endedAt)} · {h.minutes} min ·{' '}
-                    {paymentLabel(h.payment)}
+                    {formatDate(h.startedAt)} · {formatTime(h.startedAt)} às {formatTime(h.endedAt)}
+                    {h.cancelled ? '' : ` · ${h.minutes} min`} · {entryPaymentLabel(h)}
+                    {h.cancelled && (
+                      <span className="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-extrabold text-red-700">
+                        CANCELADO
+                      </span>
+                    )}
                   </p>
                 </div>
-                <p className="shrink-0 text-lg font-extrabold text-emerald-700">{formatMoney(h.amount)}</p>
+                <p
+                  className={`shrink-0 text-lg font-extrabold ${
+                    h.cancelled && !h.amount ? 'text-slate-400' : 'text-emerald-700'
+                  }`}
+                >
+                  {formatMoney(h.amount)}
+                </p>
               </li>
             ))}
           </ul>
@@ -127,7 +147,7 @@ export default function Cashier({ history, closures, activeCount, onClose, onDel
         type="button"
         className="btn-danger"
         onClick={() => setConfirming(true)}
-        disabled={count === 0}
+        disabled={empty}
       >
         <Lock size={20} /> Fechar Caixa / Zerar Dia
       </button>
@@ -166,7 +186,7 @@ export default function Cashier({ history, closures, activeCount, onClose, onDel
       {confirming && (
         <ConfirmDialog
           title="Fechar o caixa?"
-          message={`Isso vai apagar a lista de ${count} aluguéis (${formatMoney(total)}) para começar um novo dia. Exporte antes se precisar.${
+          message={`Isso vai apagar a lista de ${history.length} registros (${formatMoney(total)}) para começar um novo dia. Exporte antes se precisar.${
             activeCount > 0
               ? ` Atenção: ${activeCount} carrinho(s) ainda alugado(s) não entram neste fechamento.`
               : ''

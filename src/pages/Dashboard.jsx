@@ -3,6 +3,7 @@ import { Baby, Plus, Wrench } from 'lucide-react';
 import RentalCard from '../components/RentalCard.jsx';
 import RentModal from '../components/RentModal.jsx';
 import PaymentModal from '../components/PaymentModal.jsx';
+import CancelModal from '../components/CancelModal.jsx';
 
 export default function Dashboard({
   carts,
@@ -12,10 +13,12 @@ export default function Dashboard({
   onStart,
   onExtend,
   onFinish,
+  onCancel,
   goToCarts,
 }) {
   const [renting, setRenting] = useState(null);
   const [finishing, setFinishing] = useState(null);
+  const [cancelling, setCancelling] = useState(null);
 
   const rentedIds = new Set(rentals.map((r) => r.cartId));
   const available = carts.filter((c) => !rentedIds.has(c.id) && c.status !== 'maintenance');
@@ -61,6 +64,7 @@ export default function Dashboard({
                 pricePer10={pricePer10}
                 onExtend={onExtend}
                 onFinish={requestFinish}
+                onCancel={setCancelling}
               />
             ))}
           </div>
@@ -117,6 +121,17 @@ export default function Dashboard({
           onConfirm={(data) => {
             onStart(renting, data);
             setRenting(null);
+          }}
+        />
+      )}
+
+      {cancelling && (
+        <CancelModal
+          rental={cancelling}
+          onClose={() => setCancelling(null)}
+          onConfirm={(data) => {
+            onCancel(cancelling.id, data);
+            setCancelling(null);
           }}
         />
       )}

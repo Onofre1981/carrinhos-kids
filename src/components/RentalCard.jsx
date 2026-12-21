@@ -1,4 +1,4 @@
-import { BellRing, Plus, Undo2 } from 'lucide-react';
+import { BellRing, Plus, Undo2, XCircle } from 'lucide-react';
 import { formatClock, formatMoney, formatTime, getRentalState } from '../utils/format.js';
 
 const STYLES = {
@@ -22,7 +22,7 @@ const STYLES = {
   },
 };
 
-export default function RentalCard({ rental, now, pricePer10, onExtend, onFinish }) {
+export default function RentalCard({ rental, now, pricePer10, onExtend, onFinish, onCancel }) {
   const state = getRentalState(rental, now);
   const s = STYLES[state];
   const remaining = rental.endsAt - now;
@@ -72,6 +72,14 @@ export default function RentalCard({ rental, now, pricePer10, onExtend, onFinish
         {formatTime(rental.startedAt)} → {formatTime(rental.endsAt)} · {rental.minutes} min ·{' '}
         <span className="font-extrabold">{formatMoney(rental.amount)}</span>
       </p>
+
+      <button
+        type="button"
+        onClick={() => onCancel(rental)}
+        className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-red-300 bg-white/70 text-sm font-bold text-red-700 transition active:scale-95"
+      >
+        <XCircle size={18} /> Cancelar aluguel
+      </button>
     </article>
   );
 }

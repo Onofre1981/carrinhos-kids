@@ -1,19 +1,8 @@
 import { useState } from 'react';
 import Modal from './Modal.jsx';
 import PaymentIcon from './PaymentIcon.jsx';
-import { PAYMENT_IDS, PAYMENTS } from '../utils/payment.js';
+import { PAYMENT_BUTTON_COLORS as COLORS, PAYMENT_IDS, PAYMENTS } from '../utils/payment.js';
 import { formatMoney } from '../utils/format.js';
-
-const COLORS = {
-  pix: {
-    idle: 'border-teal-600 bg-teal-50 text-teal-800',
-    active: 'border-teal-700 bg-teal-600 text-white ring-4 ring-teal-200',
-  },
-  cash: {
-    idle: 'border-emerald-600 bg-emerald-50 text-emerald-800',
-    active: 'border-emerald-700 bg-emerald-600 text-white ring-4 ring-emerald-200',
-  },
-};
 
 export default function PaymentModal({ rental, onConfirm, onClose }) {
   const [method, setMethod] = useState(null);
