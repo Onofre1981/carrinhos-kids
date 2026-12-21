@@ -1,6 +1,6 @@
 {
-  "name": "Carrinhos Kids - Aluguel por Tempo",
-  "short_name": "Carrinhos",
+  "name": "Pilotinhokids - Aluguel de Carrinhos",
+  "short_name": "Pilotinhokids",
   "description": "Controle de aluguel por tempo de carrinhos infantis, com cronômetro, alertas e fechamento de caixa.",
   "start_url": "./",
   "scope": "./",

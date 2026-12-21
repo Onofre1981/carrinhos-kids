@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Baby, Plus, Wrench } from 'lucide-react';
+import CarIcon from '../components/CarIcon.jsx';
 import RentalCard from '../components/RentalCard.jsx';
 import RentModal from '../components/RentModal.jsx';
 import PaymentModal from '../components/PaymentModal.jsx';
@@ -33,7 +34,7 @@ export default function Dashboard({
   if (carts.length === 0) {
     return (
       <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
-        <Baby className="mx-auto mb-3 text-blue-600" size={56} />
+        <CarIcon size={48} className="mx-auto mb-3 text-blue-600" bg="#ffffff" />
         <h2 className="text-xl font-extrabold">Nenhum carrinho cadastrado</h2>
         <p className="mb-5 mt-1 text-slate-600">Cadastre os carrinhos para começar a alugar.</p>
         <button type="button" className="btn-primary" onClick={goToCarts}>

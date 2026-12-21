@@ -1,4 +1,4 @@
-# Carrinhos Kids
+# Pilotinhokids
 
 PWA mobile-first para controlar o **aluguel por tempo de carrinhos infantis**: cadastro de carrinhos, cronômetro com alertas (som, vibração e aviso na tela), fechamento de caixa e exportação para WhatsApp/CSV. Funciona 100% offline; os dados ficam no `localStorage` do aparelho.
 

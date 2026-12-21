@@ -1,5 +1,5 @@
 // Service Worker simples: guarda o app no cache para funcionar offline.
-const CACHE = 'carrinhos-kids-v1';
+const CACHE = 'pilotinhokids-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {

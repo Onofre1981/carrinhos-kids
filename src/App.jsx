@@ -52,7 +52,7 @@ export default function App() {
   }, [now, pendingKey]);
 
   useEffect(() => {
-    document.title = pending.length > 0 ? '⏰ Tempo esgotado! - Carrinhos Kids' : 'Carrinhos Kids';
+    document.title = pending.length > 0 ? '⏰ Tempo esgotado! - Pilotinhokids' : 'Pilotinhokids';
   }, [pending.length]);
 
   return (

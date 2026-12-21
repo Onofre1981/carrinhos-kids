@@ -1,4 +1,5 @@
-import { Baby, Moon, Settings, Sun } from 'lucide-react';
+import { Moon, Settings, Sun } from 'lucide-react';
+import CarIcon from './CarIcon.jsx';
 
 export default function Header({ wakeLock, onOpenSettings }) {
   const { supported, active, toggle } = wakeLock;
@@ -6,10 +7,10 @@ export default function Header({ wakeLock, onOpenSettings }) {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white pt-[env(safe-area-inset-top)] shadow-sm">
       <div className="mx-auto flex h-[3.75rem] max-w-2xl items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-            <Baby size={24} />
+          <span className="flex h-10 w-14 items-center justify-center rounded-xl bg-blue-600 text-white">
+            <CarIcon size={20} className="text-white" bg="#2563eb" />
           </span>
-          <h1 className="text-xl font-extrabold text-slate-900">Carrinhos Kids</h1>
+          <h1 className="text-xl font-extrabold text-slate-900">Pilotinhokids</h1>
         </div>
         <div className="flex items-center gap-2">
           <button
